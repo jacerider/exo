@@ -16,6 +16,7 @@ use Drupal\layout_builder\Entity\LayoutEntityDisplayInterface;
 use Drupal\layout_builder\Form\OverridesEntityForm;
 use Drupal\layout_builder\LayoutEntityHelperTrait;
 use Drupal\layout_builder\OverridesSectionStorageInterface;
+use Drupal\layout_builder\Plugin\SectionStorage\OverridesSectionStorage;
 use Drupal\layout_builder\SectionStorage\SectionStorageManagerInterface;
 use Drupal\layout_builder\SectionStorageInterface;
 use Drupal\Core\Cache\CacheableMetadata;
@@ -634,7 +635,8 @@ class ExoComponentGenerator {
    * @return $this
    */
   protected function handleLayoutEntityPostSave(EntityInterface $entity) {
-  
+    $this->backfillInlineBlockUsage($entity);
+
     // Invalidate block_content cache tags for all inline components used in
     // this layout entity, so changes (e.g. video swaps) are visible immediately.
     $block_ids = \Drupal::database()
@@ -798,6 +800,85 @@ class ExoComponentGenerator {
         $this->removeUsageForComponent($component_entity);
       }
     }
+  }
+
+  /**
+   * Sets the missing layout entity id on usage rows for nested inline blocks.
+   *
+   * Core's InlineBlockEntityOperations::handlePreSave() records inline block
+   * usage during presave. When the layout entity is itself new, as happens when
+   * an eXo section component (e.g. columns) is saved for the first time, its id
+   * is still NULL, so its nested blocks get usage rows with a layout entity
+   * type but no layout entity id. Core never corrects those rows, and they make
+   * every later addUsage() for the same block fail: the merge keys on all three
+   * columns, misses the stale row and collides on the block_content_id primary
+   * key, so the layout can no longer be saved.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *   The saved layout entity.
+   *
+   * @return int
+   *   The number of usage rows repaired.
+   */
+  public function backfillInlineBlockUsage(EntityInterface $entity) {
+    if (!$entity->id() || !$entity instanceof FieldableEntityInterface || !$entity->hasField(OverridesSectionStorage::FIELD_NAME)) {
+      return 0;
+    }
+    $block_ids = $this->getInlineBlockIds($entity->get(OverridesSectionStorage::FIELD_NAME)->getSections());
+    if (!$block_ids) {
+      return 0;
+    }
+    return (int) $this->database->update('inline_block_usage')
+      ->fields(['layout_entity_id' => $entity->id()])
+      ->condition('block_content_id', $block_ids, 'IN')
+      ->condition('layout_entity_type', $entity->getEntityTypeId())
+      ->isNull('layout_entity_id')
+      ->execute();
+  }
+
+  /**
+   * Gets the ids of the inline blocks placed in the given sections.
+   *
+   * @param \Drupal\layout_builder\Section[] $sections
+   *   The sections.
+   *
+   * @return int[]
+   *   The block_content ids.
+   */
+  public function getInlineBlockIds(array $sections) {
+    $ids = $revision_ids = $uuids = [];
+    foreach ($sections as $section) {
+      foreach ($section->getComponents() as $component) {
+        $configuration = $component->get('configuration');
+        if (!str_starts_with($configuration['id'] ?? '', 'inline_block:')) {
+          continue;
+        }
+        if (!empty($configuration['block_id'])) {
+          $ids[] = (int) $configuration['block_id'];
+        }
+        elseif (!empty($configuration['block_revision_id'])) {
+          $revision_ids[] = (int) $configuration['block_revision_id'];
+        }
+        elseif (!empty($configuration['block_uuid'])) {
+          $uuids[] = $configuration['block_uuid'];
+        }
+      }
+    }
+    if ($revision_ids) {
+      $ids = array_merge($ids, $this->database->select('block_content_revision', 'r')
+        ->fields('r', ['id'])
+        ->condition('revision_id', $revision_ids, 'IN')
+        ->execute()
+        ->fetchCol());
+    }
+    if ($uuids) {
+      $ids = array_merge($ids, $this->database->select('block_content', 'b')
+        ->fields('b', ['id'])
+        ->condition('uuid', $uuids, 'IN')
+        ->execute()
+        ->fetchCol());
+    }
+    return array_values(array_unique(array_map('intval', $ids)));
   }
 
   /**
