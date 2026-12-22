@@ -128,11 +128,15 @@
       }
 
       // Form styling.
-      once('exo.form.td.compact', 'td .dropbutton-wrapper', context).forEach((element:HTMLElement) => {
-        setTimeout(() => {
-          $(element).css('min-width', $(element).outerWidth());
+      const $compactDropbuttons = $(once('exo.form.td.compact', 'td .dropbutton-wrapper', context));
+      $compactDropbuttons.parent().addClass('exo-form-table-compact');
+      setTimeout(() => {
+        // Read every width before setting any min-width. Setting one can
+        // widen the column, which would inflate every later measurement.
+        const widths = $compactDropbuttons.map((index, element) => $(element).outerWidth()).get();
+        $compactDropbuttons.each((index, element) => {
+          $(element).css('min-width', widths[index]);
         });
-        $(element).parent().addClass('exo-form-table-compact');
       });
       once('exo.form.td.compact', 'td.views-field-changed, td.views-field-created', context).forEach((element:HTMLElement) => {
         $(element).addClass('exo-form-table-compact');
