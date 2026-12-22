@@ -65,8 +65,16 @@
     }
   }
 
+  // A compact last column shrinks to its widest content, even when the table
+  // sets its own column widths (such as core's Manage display page).
+  table:has(> tbody > tr > td.exo-form-table-compact:last-child) > thead th:last-child {
+    width: 1%;
+    white-space: nowrap;
+  }
+
   td.exo-form-table-compact {
     width: 1%;
+    max-width: none;
     white-space: nowrap;
     text-align: center;
 

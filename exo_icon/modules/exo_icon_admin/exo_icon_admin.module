@@ -63,10 +63,23 @@ function exo_icon_admin_preprocess_links__dropbutton(&$variables) {
     return;
   }
   foreach ($variables['links'] as $key => &$item) {
-    // Local tasks first as they have more 'action' type links.
-    if (!empty($item['link']['#title'])) {
-      $item['link']['#title'] = exo_icon($item['link']['#title'])->match(['local_task', 'admin']);
+    if (empty($item['link']['#title'])) {
+      continue;
     }
+    $title = &$item['link']['#title'];
+    // Some titles are render arrays, such as the Manage/Disable/Enable links
+    // on core's Manage display page. Add the icon to their #markup, and leave
+    // any other render array untouched.
+    if (is_array($title)) {
+      if (!isset($title['#markup']) || is_array($title['#markup'])) {
+        unset($title);
+        continue;
+      }
+      $title = &$title['#markup'];
+    }
+    // Local tasks first as they have more 'action' type links.
+    $title = exo_icon($title)->match(['local_task', 'admin']);
+    unset($title);
   }
 }
 
