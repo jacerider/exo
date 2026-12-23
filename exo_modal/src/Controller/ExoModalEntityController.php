@@ -115,7 +115,9 @@ class ExoModalEntityController extends ControllerBase {
     if (!$entity->getEntityType()->hasFormClasses($display_id)) {
       return AccessResult::forbidden('Entity does not have form class of type "' . $display_id . '".');
     }
-    return $entity->access($access_id, $account, TRUE);
+
+    $operation = $display_id === 'cancel' || str_starts_with($display_id, 'delete') ? 'delete' : 'update';
+    return $entity->access($operation, $account, TRUE);
   }
 
   /**

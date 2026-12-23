@@ -35,6 +35,7 @@ element.options:
     component:
       css/exo.element.options.css: { minified: true }
   dependencies:
+  - core/once
   - core/jquery
   - core/drupal
 
@@ -51,6 +52,7 @@ button:
   js:
     js/exo.button.js: { minified: true }
   dependencies:
+    - core/drupal
     - core/jquery
     - core/once
 
@@ -62,6 +64,7 @@ radios.slider:
     component:
       css/exo.radios.slider.css: { minified: true }
   dependencies:
+    - core/drupal
     - core/jquery
     - core/once
     - exo/nouislider
@@ -132,16 +135,22 @@ jquery.imagesloaded:
   version: VERSION
   js:
     lib/imagesloaded/imagesloaded.pkgd.min.js: {minified: true}
+  dependencies:
+    - core/jquery
 
 jquery.touchevents:
   version: VERSION
   js:
     lib/touchevents/jquery.mobile-events.min.js: {minified: true}
+  dependencies:
+    - core/jquery
 
 jquery.overlap:
   version: VERSION
   js:
     lib/overlap/jquery.overlap.min.js: {minified: true}
+  dependencies:
+    - core/jquery
 
 jquery.ui:
   version: &jquery_ui_version "1.13.2"
@@ -339,6 +348,8 @@ jquery.once:
   version: VERSION
   js:
     lib/jquery.once/jquery.once.min.js: {minified: true}
+  dependencies:
+    - core/jquery
 
 underscore:
   version: VERSION

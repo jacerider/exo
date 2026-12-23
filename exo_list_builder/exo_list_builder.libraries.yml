@@ -15,4 +15,5 @@ download:
   js:
     js/exo.list-builder.download.js: { minified: true }
   dependencies:
+    - core/drupal
     - core/jquery

@@ -12,6 +12,8 @@ litepicker:
   js:
     js/exo.filter.litepicker.js: {}
   dependencies:
+    - core/jquery
+    - core/jquery.once
     - core/drupal
     - exo_filter/lib.litepicker
     - exo_filter/lib.litepicker.keyboardnav

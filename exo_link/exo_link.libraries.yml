@@ -6,6 +6,7 @@ linkit:
     component:
       css/exo-link.linkit.css: {}
   dependencies:
+    - core/jquery.once
     - linkit/linkit.base
     - core/drupal.ajax
     - core/jquery.ui.autocomplete

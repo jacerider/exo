@@ -188,6 +188,11 @@ class ExoIconTranslatableMarkup extends TranslatableMarkup {
    *   The translated string.
    */
   public function getText() {
+    // Render arrays and NULL are supported as text but cannot be translated.
+    // As of Drupal 11.5, core requires translated values to be strings.
+    if (!is_string($this->string)) {
+      return $this->string;
+    }
     return parent::render();
   }
 
