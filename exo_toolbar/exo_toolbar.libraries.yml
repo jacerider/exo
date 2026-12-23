@@ -38,6 +38,11 @@ adminEscape:
   version: VERSION
   js:
     js/exo.toolbar.admin-escape.js: { minified: true }
+  dependencies:
+    - core/jquery
+    - core/jquery.once
+    - core/drupal
+    - core/drupalSettings
 
 sort:
   version: VERSION

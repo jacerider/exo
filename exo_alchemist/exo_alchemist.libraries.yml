@@ -28,6 +28,7 @@ admin.appearance:
   js:
     js/exo.alchemist.admin.appearance.js: { minified: true }
   dependencies:
+    - core/drupal
     - core/jquery
     - core/jquery.once
     - core/underscore
@@ -40,6 +41,7 @@ admin.choose:
     component:
       css/exo-alchemist.admin.choose.css: { minified: true }
   dependencies:
+    - core/jquery.once
     - exo/jquery.imagesloaded
     - exo/shuffle
     - exo_alchemist/theme
@@ -68,6 +70,7 @@ enhancement:
   js:
     js/exo.alchemist.enhancement.js: { minified: true }
   dependencies:
+    - core/drupal
     - core/jquery
     - core/jquery.once
 

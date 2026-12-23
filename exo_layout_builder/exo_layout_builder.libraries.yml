@@ -3,6 +3,7 @@ base:
   js:
     js/exo-layout.builder.js: { minified: true }
   dependencies:
+    - core/jquery.once
     - exo_layout_builder/theme
     - core/drupal.displace
 
